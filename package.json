@@ -1,0 +1,42 @@
+{
+  "name": "ai-chat-application",
+  "version": "1.0.0",
+  "description": "Full-stack AI chat application with React Native frontend and Node.js backend",
+  "scripts": {
+    "setup": "npm run setup:backend && npm run setup:frontend",
+    "setup:backend": "cd backend && npm install",
+    "setup:frontend": "cd frontend && npm install",
+    "start": "npm run start:backend",
+    "start:backend": "cd backend && npm start",
+    "start:frontend": "cd frontend && npx expo start",
+    "dev": "npm run dev:backend",
+    "dev:backend": "cd backend && npm run dev",
+    "test": "npm run test:backend",
+    "test:backend": "cd backend && node scripts/test-api.js",
+    "setup-db": "cd backend && node scripts/setup-database.js",
+    "clean": "npm run clean:backend && npm run clean:frontend",
+    "clean:backend": "cd backend && rm -rf node_modules package-lock.json",
+    "clean:frontend": "cd frontend && rm -rf node_modules package-lock.json"
+  },
+  "keywords": [
+    "ai",
+    "chat",
+    "react-native",
+    "expo",
+    "nodejs",
+    "express",
+    "mysql",
+    "azure",
+    "ai-foundry"
+  ],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": ""
+  },
+  "engines": {
+    "node": ">=16.0.0",
+    "npm": ">=8.0.0"
+  }
+}
