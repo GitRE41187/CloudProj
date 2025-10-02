@@ -8,9 +8,9 @@ class AzureOpenAIClient {
   constructor() {
     this.endpoint = process.env.AZURE_OPENAI_ENDPOINT;
     this.apiKey = process.env.AZURE_OPENAI_API_KEY;
-    this.deployment = process.env.AZURE_OPENAI_DEPLOYMENT || 'gpt-4';
-    this.model = process.env.AZURE_OPENAI_MODEL || 'gpt-4';
-    this.apiVersion = process.env.AZURE_OPENAI_API_VERSION || '2024-04-01-preview';
+    this.deployment = process.env.AZURE_OPENAI_DEPLOYMENT || 'gpt-4.1';
+    this.model = process.env.AZURE_OPENAI_MODEL || 'gpt-4.1';
+    this.apiVersion = process.env.AZURE_OPENAI_API_VERSION || '2025-04-14';
     
     if (!this.endpoint || !this.apiKey) {
       throw new Error('Azure OpenAI configuration missing. Please check AZURE_OPENAI_ENDPOINT and AZURE_OPENAI_API_KEY in .env');
