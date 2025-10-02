@@ -81,11 +81,31 @@ async function initializeTables() {
 const db = {
   // User operations
   async createUser(email, name = null) {
-    const [result] = await pool.execute(
-      'INSERT INTO users (email, name) VALUES (?, ?) ON DUPLICATE KEY UPDATE name = COALESCE(?, name)',
-      [email, name, name]
-    );
-    return result.insertId;
+    try {
+      // First try to insert the user
+      const [result] = await pool.execute(
+        'INSERT INTO users (email, name) VALUES (?, ?)',
+        [email, name]
+      );
+      return result.insertId;
+    } catch (error) {
+      // If user already exists (duplicate key error), get the existing user
+      if (error.code === 'ER_DUP_ENTRY') {
+        const user = await this.getUserByEmail(email);
+        if (user) {
+          // Update name if provided and different
+          if (name && name !== user.name) {
+            await pool.execute(
+              'UPDATE users SET name = ? WHERE email = ?',
+              [name, email]
+            );
+          }
+          return user.id;
+        }
+        throw new Error('User exists but could not be retrieved');
+      }
+      throw error;
+    }
   },
 
   async getUserByEmail(email) {
@@ -93,13 +113,29 @@ const db = {
     return rows[0];
   },
 
+  async getUserById(userId) {
+    const [rows] = await pool.execute('SELECT * FROM users WHERE id = ?', [userId]);
+    return rows[0];
+  },
+
   // Conversation operations
   async createConversation(userId, title = null) {
-    const [result] = await pool.execute(
-      'INSERT INTO conversations (user_id, title) VALUES (?, ?)',
-      [userId, title]
-    );
-    return result.insertId;
+    try {
+      // First verify the user exists
+      const user = await this.getUserById(userId);
+      if (!user) {
+        throw new Error(`User with ID ${userId} does not exist`);
+      }
+
+      const [result] = await pool.execute(
+        'INSERT INTO conversations (user_id, title) VALUES (?, ?)',
+        [userId, title]
+      );
+      return result.insertId;
+    } catch (error) {
+      console.error('❌ Error creating conversation:', error.message);
+      throw error;
+    }
   },
 
   async getConversationsByUser(userId) {

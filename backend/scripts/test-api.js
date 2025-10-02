@@ -5,7 +5,8 @@
  * This script tests the API endpoints to ensure they're working correctly
  */
 
-const fetch = require('node-fetch');
+// Using built-in fetch (Node.js 18+) or fallback to axios
+const axios = require('axios');
 require('dotenv').config();
 
 const API_BASE_URL = `http://localhost:${process.env.PORT || 3000}/api`;
@@ -28,23 +29,24 @@ class ApiTester {
     }
 
     try {
-      const response = await fetch(url, {
-        ...options,
+      const response = await axios({
+        url,
+        method: options.method || 'GET',
         headers,
+        data: options.body ? JSON.parse(options.body) : undefined,
       });
-
-      const data = await response.json();
       
       return {
         status: response.status,
-        success: response.ok,
-        data,
+        success: true,
+        data: response.data,
       };
     } catch (error) {
       return {
-        status: 0,
+        status: error.response?.status || 0,
         success: false,
         error: error.message,
+        data: error.response?.data,
       };
     }
   }
